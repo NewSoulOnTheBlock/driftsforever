@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
+import Background from "@/components/Background";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -42,7 +43,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${mono.variable} ${pix.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Background />
+        {children}
+      </body>
     </html>
   );
 }

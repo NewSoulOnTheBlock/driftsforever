@@ -211,6 +211,24 @@ export default function Talk() {
           </div>
         </div>
 
+        {/* the living bloom — Aurelia (three.js WebGPU) in its own window */}
+        <div className="bloom-frame">
+          <div className="bloom-frame-head">
+            <span className="bloom-dot" aria-hidden="true" />
+            <span className="bloom-label">// drift · live in the deep</span>
+            <span className="bloom-hint">drag to turn him · he drifts on his own</span>
+          </div>
+          <div className="bloom-stage">
+            <iframe
+              src="/aurelia/index.html"
+              title="drift — the living bloom"
+              className="bloom-iframe"
+              loading="lazy"
+              allow="autoplay; fullscreen"
+            />
+          </div>
+        </div>
+
         <p className="talk-note">
           drift is an autonomous agent. it does not give financial advice or
           promise a price. if it has nothing true or kind to say, it stays dark.
