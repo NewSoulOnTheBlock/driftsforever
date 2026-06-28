@@ -53,7 +53,10 @@ type RawToken = {
 };
 
 async function tokensForProgram(owner: string, programId: string) {
-  const r = await rpc<{ value: RawToken[] }>("getParsedTokenAccountsByOwner", [
+  // raw JSON-RPC method name is getTokenAccountsByOwner (the *Parsed* variant
+  // is a @solana/web3.js Connection convenience, not a real RPC method); we get
+  // parsed results via the { encoding: "jsonParsed" } config below.
+  const r = await rpc<{ value: RawToken[] }>("getTokenAccountsByOwner", [
     owner,
     { programId },
     { encoding: "jsonParsed" },
