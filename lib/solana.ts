@@ -245,3 +245,197 @@ export async function buildPortfolio(address: string): Promise<Portfolio> {
     readAt,
   };
 }
+
+// ---- the ledger: activity + pnl --------------------------------------------
+// drift's trades and flows, read from Helius' enhanced (parsed) transaction
+// history. realized pnl is computed by an average-cost walk in SOL terms; the
+// headline "net pnl" is total return = current value − net SOL put into the
+// bell, which needs no historical price oracle and is always honest.
+
+const HELIUS_TX_API = "https://api.helius.xyz/v0/addresses";
+
+function heliusKey(): string | null {
+  const url = process.env.SOLANA_RPC_URL || process.env.HELIUS_RPC_URL || "";
+  const m = url.match(/[?&]api-key=([a-z0-9-]+)/i);
+  if (m) return m[1];
+  return process.env.HELIUS_API_KEY || null;
+}
+
+export type TradeKind = "buy" | "sell" | "deposit" | "withdraw" | "other";
+
+export type Activity = {
+  signature: string;
+  time: string; // ISO
+  kind: TradeKind;
+  solDelta: number; // net SOL change for the wallet (+in / −out), fee-aware
+  mint: string | null; // primary token (buy/sell/token transfer)
+  symbol: string | null;
+  tokenDelta: number; // + received / − sent of the primary token
+  realizedSol: number | null; // realized pnl in SOL on a sell, else null
+  description: string;
+};
+
+export type ActivitySummary = {
+  depositedSol: number;
+  withdrawnSol: number;
+  netInSol: number; // deposited − withdrawn (external flow only)
+  realizedSol: number; // sum of realized pnl across closed sells
+  tradeCount: number; // buys + sells
+  eventCount: number;
+  firstAt: string | null;
+};
+
+export type VesselActivity =
+  | { ok: false; reason: "no_key" | "rpc_error"; error?: string; activities: []; summary: null }
+  | { ok: true; activities: Activity[]; summary: ActivitySummary };
+
+type HeliusTx = {
+  signature: string;
+  timestamp: number;
+  type: string;
+  fee: number;
+  feePayer: string;
+  description?: string;
+  nativeTransfers?: { fromUserAccount: string; toUserAccount: string; amount: number }[];
+  tokenTransfers?: { fromUserAccount: string; toUserAccount: string; mint: string; tokenAmount: number }[];
+};
+
+// net effect of one tx on the watched wallet: SOL delta (fee-aware) + per-mint
+// token deltas. this mirrors what Helius prints in its human description.
+function walletDeltas(tx: HeliusTx, owner: string) {
+  let lamports = 0;
+  for (const n of tx.nativeTransfers || []) {
+    if (n.toUserAccount === owner) lamports += n.amount;
+    if (n.fromUserAccount === owner) lamports -= n.amount;
+  }
+  if (tx.feePayer === owner) lamports -= tx.fee || 0; // we paid the gas
+  const tokens: Record<string, number> = {};
+  for (const t of tx.tokenTransfers || []) {
+    if (!t.mint) continue;
+    const a = Number(t.tokenAmount) || 0;
+    if (t.toUserAccount === owner) tokens[t.mint] = (tokens[t.mint] || 0) + a;
+    if (t.fromUserAccount === owner) tokens[t.mint] = (tokens[t.mint] || 0) - a;
+  }
+  return { sol: lamports / 1e9, tokens };
+}
+
+export async function buildActivity(address: string, limit = 25): Promise<VesselActivity> {
+  const key = heliusKey();
+  if (!key) return { ok: false, reason: "no_key", activities: [], summary: null };
+
+  let raw: HeliusTx[];
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), RPC_TIMEOUT);
+  try {
+    const res = await fetch(
+      `${HELIUS_TX_API}/${address}/transactions?api-key=${key}&limit=${limit}`,
+      { signal: ctrl.signal }
+    );
+    if (!res.ok) throw new Error(`helius ${res.status}`);
+    raw = (await res.json()) as HeliusTx[];
+  } catch (err) {
+    return { ok: false, reason: "rpc_error", error: (err as Error).message, activities: [], summary: null };
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!Array.isArray(raw)) raw = [];
+
+  // oldest → newest so cost-basis accounting runs in chronological order
+  const ordered = [...raw].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+  const pos: Record<string, { qty: number; cost: number }> = {}; // avg-cost book, SOL
+  const acts: Activity[] = [];
+  let depositedSol = 0;
+  let withdrawnSol = 0;
+  let realizedTotal = 0;
+  let tradeCount = 0;
+
+  for (const tx of ordered) {
+    const { sol, tokens } = walletDeltas(tx, address);
+    const mints = Object.keys(tokens).filter((m) => Math.abs(tokens[m]) > 1e-12);
+    let primary: string | null = null;
+    for (const m of mints) {
+      if (primary === null || Math.abs(tokens[m]) > Math.abs(tokens[primary])) primary = m;
+    }
+    const tokenDelta = primary ? tokens[primary] : 0;
+
+    let kind: TradeKind = "other";
+    let realizedSol: number | null = null;
+
+    const isSwap = tx.type === "SWAP" || (Math.abs(sol) > 1e-9 && primary !== null);
+    if (isSwap && primary !== null) {
+      if (tokenDelta > 0 && sol < 0) kind = "buy";
+      else if (tokenDelta < 0 && sol > 0) kind = "sell";
+      else kind = sol < 0 ? "buy" : "sell";
+
+      if (kind === "buy") {
+        const spent = -sol;
+        if (tokenDelta > 0 && spent > 0) {
+          const p = (pos[primary] ||= { qty: 0, cost: 0 });
+          p.qty += tokenDelta;
+          p.cost += spent;
+        }
+        tradeCount++;
+      } else {
+        const sent = -tokenDelta;
+        const recv = sol;
+        const p = (pos[primary] ||= { qty: 0, cost: 0 });
+        if (p.qty > 1e-12 && sent > 0) {
+          const avg = p.cost / p.qty;
+          const used = Math.min(sent, p.qty);
+          const basis = avg * used;
+          realizedSol = recv - basis;
+          p.qty -= used;
+          p.cost -= basis;
+        } else {
+          realizedSol = recv; // proceeds with no tracked basis (e.g. airdropped token sold)
+        }
+        realizedTotal += realizedSol;
+        tradeCount++;
+      }
+    } else if (sol > 1e-9 && mints.length === 0) {
+      kind = "deposit";
+      depositedSol += sol;
+    } else if (sol < -1e-9 && mints.length === 0) {
+      kind = "withdraw";
+      withdrawnSol += -sol;
+    } else if (mints.length > 0 && Math.abs(sol) <= 1e-9) {
+      kind = tokenDelta > 0 ? "deposit" : "withdraw";
+    }
+
+    acts.push({
+      signature: tx.signature,
+      time: new Date((tx.timestamp || 0) * 1000).toISOString(),
+      kind,
+      solDelta: sol,
+      mint: primary,
+      symbol: null,
+      tokenDelta,
+      realizedSol,
+      description: tx.description || "",
+    });
+  }
+
+  // resolve human symbols for the tokens that appeared
+  const involved = Array.from(new Set(acts.map((a) => a.mint).filter(Boolean))) as string[];
+  if (involved.length) {
+    const meta = await jupMeta(involved);
+    for (const a of acts) {
+      if (a.mint && meta[a.mint]?.symbol) a.symbol = meta[a.mint]!.symbol!;
+    }
+  }
+
+  acts.reverse(); // newest first for display
+
+  const summary: ActivitySummary = {
+    depositedSol,
+    withdrawnSol,
+    netInSol: depositedSol - withdrawnSol,
+    realizedSol: realizedTotal,
+    tradeCount,
+    eventCount: acts.length,
+    firstAt: ordered.length ? new Date((ordered[0].timestamp || 0) * 1000).toISOString() : null,
+  };
+
+  return { ok: true, activities: acts, summary };
+}

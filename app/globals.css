@@ -48,6 +48,32 @@ body {
   background-attachment: fixed;
 }
 
+/* ---------- live underwater background (the current) ---------- */
+/* Fixed video layer sits behind everything. The opaque body gradient above
+   remains as a graceful fallback if the video fails to load. */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--abyss); }
+.bg-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 28%;
+}
+/* deep-water tint over the footage: darkens the bright surface so text stays
+   readable, and pulls the teal toward Drift's abyss palette + bioluminescent glows */
+.bg-tint {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1100px 600px at 50% -8%,  rgba(143,201,185,.10), transparent 60%),
+    radial-gradient(800px 520px at 82% 22%,  rgba(171,156,214,.14), transparent 62%),
+    radial-gradient(700px 520px at 12% 78%,  rgba(210,163,198,.08), transparent 60%),
+    linear-gradient(180deg, rgba(13,19,28,.74) 0%, rgba(17,25,37,.80) 42%, rgba(13,19,28,.92) 100%);
+}
+@media (prefers-reduced-motion: reduce){ .bg-video { display: none; } }
+
+/* readability: lift every bit of text off the moving water with a soft dark halo.
+   elements with their own colored glow (hero h1, .pull, .bigjelly) append this below. */
+body {
+  text-shadow: 0 1px 2px rgba(7,11,16,.60), 0 0 16px rgba(7,11,16,.45);
+}
+
 /* drifting plankton particles */
 .sea { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .sea i {
@@ -265,4 +291,53 @@ table.spec td:last-child { color: var(--text-2); }
 .vrefresh { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--seafoam);
   background: transparent; border: 1px solid var(--seafoam); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .vrefresh:hover { background: rgba(143,201,185,.12); }
+
+/* ---- the tide: pnl ---- */
+.vpnl { margin-top: 16px; border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 16px;
+  background: linear-gradient(160deg, #141d2a, #0f1620); }
+.vpnl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.vpnl-since { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.vpnl-grid { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 16px; align-items: stretch; }
+@media (max-width:560px){ .vpnl-grid { grid-template-columns: 1fr; gap: 14px; } }
+.vpnl-main { border-right: 1px solid var(--line); padding-right: 16px; }
+@media (max-width:560px){ .vpnl-main { border-right: none; border-bottom: 1px solid var(--line); padding-right: 0; padding-bottom: 12px; } }
+.vpnl-k { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--dim); display: block; margin-bottom: 6px; }
+.vpnl-big { font-family: var(--mono); font-weight: 700; font-size: 1.7rem; color: #e7ecf3; line-height: 1.1; }
+.vpnl-main.up .vpnl-big { color: var(--seafoam); text-shadow: 0 0 18px rgba(143,201,185,.3); }
+.vpnl-main.down .vpnl-big { color: var(--pink); text-shadow: 0 0 18px rgba(210,163,198,.25); }
+.vpnl-main.flat .vpnl-big { color: var(--text); }
+.vpnl-sub { color: var(--text-2); font-size: 13px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.vpnl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.vstat { display: flex; flex-direction: column; gap: 2px; }
+.vstat-k { font-family: var(--pix); font-size: 9px; letter-spacing: 1px; color: var(--faint); }
+.vstat-v { font-family: var(--mono); font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.vstat-v.up { color: var(--seafoam); } .vstat-v.down { color: var(--pink); }
+.vstat-x { font-family: var(--mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.vpnl-note { color: var(--dim); font-size: 13px; font-style: italic; margin: 12px 0 0; }
+
+/* ---- the ledger ---- */
+.vledger { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.vledger-head { padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.vledger-empty { padding: 22px 16px; color: var(--dim); font-size: 13px; font-style: italic; line-height: 1.6; }
+.vledger-list { list-style: none; margin: 0; padding: 0; }
+.vledger-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.vledger-row:last-child { border-bottom: none; }
+.vledger-row:hover { background: rgba(143,201,185,.04); }
+.vl-main { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.vl-badge { font-family: var(--pix); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 6px; flex: none; border: 1px solid var(--line-2); color: var(--dim); }
+.vl-badge.buy { color: var(--seafoam); border-color: rgba(143,201,185,.4); background: rgba(143,201,185,.08); }
+.vl-badge.sell { color: var(--pink); border-color: rgba(210,163,198,.4); background: rgba(210,163,198,.08); }
+.vl-badge.deposit { color: var(--cyan); border-color: rgba(147,196,214,.4); background: rgba(147,196,214,.08); }
+.vl-badge.withdraw { color: var(--amber); border-color: rgba(216,178,126,.4); background: rgba(216,178,126,.08); }
+.vl-desc { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.vl-line { color: var(--text); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-when { color: var(--faint); font-size: 11px; font-family: var(--mono); }
+.vl-amts { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; }
+.vl-sol { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); }
+.vl-sol.up { color: var(--seafoam); } .vl-sol.down { color: var(--pink); }
+.vl-real { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.vl-real.up { color: var(--seafoam); } .vl-real.down { color: var(--pink); }
+
 
