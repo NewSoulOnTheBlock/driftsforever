@@ -1,0 +1,10 @@
+# os / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# logs / tmp
+*.log
+.tmp/
