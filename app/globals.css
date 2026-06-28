@@ -23,8 +23,9 @@
   --cyan:    #93c4d6;
   --amber:   #d8b27e;
 
-  --pix:  "Silkscreen", "JetBrains Mono", monospace;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* next/font injects --font-pix / --font-mono; keep the same named vars + fallbacks */
+  --pix:  var(--font-pix), "Silkscreen", "JetBrains Mono", monospace;
+  --mono: var(--font-mono), "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --maxw: 760px;
 }
 
@@ -152,3 +153,60 @@ footer a { color: var(--dim); }
 footer .fine { margin-top: 14px; line-height: 1.6; color: var(--faint); }
 
 .center { text-align:center; } .mut { color: var(--dim); }
+
+/* ---------- codex (ported from inline <style>) ---------- */
+dl.gloss dt { font-family: var(--pix); font-size: 11px; letter-spacing: 1px; color: var(--seafoam); margin-top: 16px; }
+dl.gloss dd { margin: 4px 0 0; color: var(--text-2); }
+table.spec { width:100%; border-collapse:collapse; font-size:13.5px; }
+table.spec td { border-bottom:1px solid var(--line); padding:9px 4px; vertical-align:top; }
+table.spec td:first-child { color: var(--lilac); width:34%; }
+table.spec td:last-child { color: var(--text-2); }
+
+/* =========================================================
+   NEW — talk (the glow) + blog (the daily glow)
+   ========================================================= */
+
+/* ---------- talk / chat ---------- */
+.talk-head { padding: 30px 0 6px; }
+.talk-sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+
+.chat { background: linear-gradient(160deg, #141d2a, #101723); border: 1px solid var(--line-2);
+  border-radius: 14px; box-shadow: 0 0 40px rgba(171,156,214,.10) inset; overflow: hidden;
+  display: flex; flex-direction: column; height: min(70vh, 620px); }
+.chat .stream { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 86%; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.msg .who { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; display: block; margin-bottom: 4px; }
+.msg.me { align-self: flex-end; text-align: right; }
+.msg.me .who { color: var(--cyan); }
+.msg.me .body { color: var(--text); }
+.msg.drift .who { color: var(--seafoam); }
+.msg.drift .body { color: var(--text-2); }
+.msg.dark .body { color: var(--dim); font-style: italic; }
+.msg .cur { color: var(--seafoam); }
+
+.chat .composer { border-top: 1px solid var(--line); display: flex; gap: 10px; padding: 12px; background: rgba(13,19,28,.4); }
+.chat textarea { flex: 1; resize: none; background: var(--abyss); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 14px; line-height: 1.5; min-height: 44px; max-height: 140px; }
+.chat textarea:focus { outline: none; border-color: var(--seafoam); }
+.chat .send { font-family: var(--pix); font-size: 11px; letter-spacing: 1px; border: 1px solid var(--seafoam);
+  color: var(--seafoam); background: transparent; padding: 0 16px; border-radius: 10px; cursor: pointer; }
+.chat .send:hover:not(:disabled) { background: rgba(143,201,185,.12); }
+.chat .send:disabled { opacity: .4; cursor: default; }
+.talk-note { color: var(--faint); font-size: 12px; margin-top: 12px; }
+
+/* ---------- blog (daily glow) ---------- */
+.post-list { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.post-list li { background: linear-gradient(160deg, var(--panel), var(--panel2)); border: 1px solid var(--line);
+  border-radius: 12px; padding: 15px 17px; position: relative; overflow: hidden; }
+.post-list li::before { content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background: var(--seafoam); opacity:.5; }
+.post-list .day { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--lilac); }
+.post-list h3 { margin: 6px 0 4px; font-size: 1.05rem; color: #e1e8f0; }
+.post-list h3 a { color: #e1e8f0; border: none; }
+.post-list h3 a:hover { color: var(--seafoam); }
+.post-list .excerpt { margin: 0; font-size: .94rem; color: var(--text-2); }
+
+.post .day { font-family: var(--pix); font-size: 11px; letter-spacing: 1px; color: var(--lilac); }
+.post h1 { font-family: var(--mono); font-weight: 700; font-size: 1.7rem; color: #dfe6ee; margin: 8px 0 18px; }
+.post .body { color: var(--text-2); font-size: 1.02rem; }
+.post .body p { margin: 0 0 1.05em; }
+.empty { color: var(--dim); font-style: italic; padding: 18px 0; }
