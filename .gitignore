@@ -25,5 +25,14 @@ desktop.ini
 # logs / tmp
 *.log
 .tmp/
+.tmpcheck/
 *.tsbuildinfo
 .vercel
+.env*
+
+# local-only "the Deep" PGlite database (prod uses Neon/Postgres)
+.deep/
+
+# local wallet material must never be committed
+*keypair*.json
+.drift-vessel/

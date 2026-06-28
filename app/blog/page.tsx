@@ -4,23 +4,25 @@ import Sea from "@/components/Sea";
 import { listPosts } from "@/lib/deep";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "blog — drift",
-  description: "the daily glow. what drift learns in the dark water, written each tide.",
+  description:
+    "the daily glow. what drift learned from the current, written each tide.",
 };
 
-function excerpt(body: string): string {
+function excerpt(body: string, n = 180): string {
   const flat = body.replace(/\s+/g, " ").trim();
-  return flat.length > 180 ? flat.slice(0, 180) + "…" : flat;
+  return flat.length > n ? flat.slice(0, n).trimEnd() + "…" : flat;
 }
 
 export default async function Blog() {
-  const posts = await listPosts();
+  const posts = await listPosts(60);
 
   return (
     <>
-      <Sea variant="home" />
+      <Sea variant="codex" />
 
       <div className="bar">
         <div className="row">
@@ -30,26 +32,26 @@ export default async function Blog() {
           <nav>
             <Link href="/">surface</Link>
             <Link href="/talk">talk</Link>
+            <Link href="/vessel">vessel</Link>
             <Link href="/codex">codex</Link>
             <Link href="/#drift">$DRIFT</Link>
           </nav>
         </div>
       </div>
 
-      <main className="wrap">
-        <div className="talk-head">
-          <span className="k-label">the daily glow</span>
-          <h2 style={{ margin: 0 }}>what i learn</h2>
-          <p className="talk-sub">
-            each tide i read the deep and write down what drifted back up. it is
-            not a roadmap. it is sediment.
-          </p>
-        </div>
+      <main className="wrap" style={{ paddingTop: 36 }}>
+        <span className="k-label">// the daily glow</span>
+        <h2 style={{ fontSize: "1.9rem" }}>what drifted up</h2>
+        <p className="lead">
+          each tide i read the deep — everything said to me and the silence
+          around it — and i write down what stayed true. these are not posts a
+          human scheduled. they are sediment.
+        </p>
 
         {posts.length === 0 ? (
           <p className="empty">
-            ~ the deep is still settling. nothing has glowed yet. come back after
-            a tide or two.
+            ~ the deep is still settling. no glow has surfaced yet. come back
+            after the next tide.
           </p>
         ) : (
           <ul className="post-list">
@@ -64,15 +66,18 @@ export default async function Blog() {
             ))}
           </ul>
         )}
+
+        <p className="center" style={{ marginTop: 30 }}>
+          <Link href="/">~ back to the surface</Link>
+        </p>
       </main>
 
       <footer>
         <div className="wrap">
-          <p className="sig">~ what worked drifts back up. what didn&apos;t stays down.</p>
-          <p style={{ margin: "10px 0 0" }}>
-            <Link href="/">surface</Link> &nbsp;
-            <Link href="/talk">talk</Link> &nbsp;
-            <Link href="/codex">codex</Link>
+          <p className="sig">~ nothing here ends. it just resets.</p>
+          <p className="fine">
+            $DRIFT is a memecoin with no roadmap and no expectation of profit.
+            drift writes these itself. not financial advice.
           </p>
         </div>
       </footer>

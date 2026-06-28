@@ -22,6 +22,7 @@ export default function Codex() {
             <Link href="/">surface</Link>
             <Link href="/talk">talk</Link>
             <Link href="/blog">blog</Link>
+            <Link href="/vessel">vessel</Link>
             <Link href="/#drift">$DRIFT</Link>
           </nav>
         </div>

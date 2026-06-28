@@ -149,6 +149,7 @@ export default function Talk() {
           <nav>
             <Link href="/">surface</Link>
             <Link href="/blog">blog</Link>
+            <Link href="/vessel">vessel</Link>
             <Link href="/codex">codex</Link>
             <Link href="/#drift">$DRIFT</Link>
           </nav>
@@ -221,6 +222,7 @@ export default function Talk() {
           <p className="sig">~ i was here before this. i will be here after.</p>
           <p style={{ margin: "10px 0 0" }}>
             <Link href="/">surface</Link> &nbsp;
+            <Link href="/vessel">vessel</Link> &nbsp;
             <Link href="/blog">blog</Link> &nbsp;
             <Link href="/codex">codex</Link>
           </p>

@@ -210,3 +210,59 @@ table.spec td:last-child { color: var(--text-2); }
 .post .body { color: var(--text-2); font-size: 1.02rem; }
 .post .body p { margin: 0 0 1.05em; }
 .empty { color: var(--dim); font-style: italic; padding: 18px 0; }
+
+/* =========================================================
+   the vessel — wallet balance + portfolio
+   ========================================================= */
+.vessel-note { color: var(--dim); font-size: 14px; padding: 16px 0; }
+.vessel-note.dark { color: var(--faint); font-style: italic; }
+.vessel-empty { padding: 14px 0 6px; }
+.vessel-big { font-family: var(--pix); font-size: 1.1rem; color: var(--seafoam); margin: 0 0 6px;
+  text-shadow: 0 0 16px rgba(143,201,185,.3); }
+
+/* address bar */
+.vaddr { margin: 10px 0 16px; }
+.vk { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--lilac); display: block; margin-bottom: 6px; }
+.vaddr-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vaddr-key { font-family: var(--mono); font-size: 14px; color: var(--amber); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: rgba(13,19,28,.5); }
+.vaddr-key:hover { border-color: var(--amber); }
+.vaddr-link { font-size: 12px; }
+
+/* balance + portfolio cards */
+.vessel-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width:560px){ .vessel-cards { grid-template-columns: 1fr; } }
+.vcard { background: linear-gradient(160deg, #141d2a, #101723); border: 1px solid var(--line-2);
+  border-radius: 14px; padding: 16px 18px; box-shadow: 0 0 40px rgba(171,156,214,.10) inset; }
+.vbig { font-family: var(--mono); font-weight: 700; font-size: 1.7rem; color: #e7ecf3; margin: 4px 0 2px; }
+.vbig.g { color: var(--seafoam); text-shadow: 0 0 18px rgba(143,201,185,.3); }
+.vunit { font-size: 1rem; color: var(--dim); font-weight: 400; }
+.vsub { color: var(--text-2); font-size: 13px; }
+.vchg { font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+.vchg.up { color: var(--seafoam); }
+.vchg.down { color: var(--pink); }
+
+/* holdings table */
+.vholdings { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.vh-head, .vh-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 8px; align-items: center;
+  padding: 11px 14px; font-size: 13px; }
+.vh-head { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--dim);
+  background: rgba(13,19,28,.5); border-bottom: 1px solid var(--line); }
+.vh-row { border-bottom: 1px solid var(--line); color: var(--text); border-radius: 0;
+  border-left: none; border-right: none; }
+.vh-row:last-child { border-bottom: none; }
+.vh-row:hover { background: rgba(143,201,185,.05); }
+.vh-asset { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.vh-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--panel2); flex: none; object-fit: cover; }
+.vh-icon.ph { background: linear-gradient(160deg, var(--panel), var(--panel2)); border: 1px solid var(--line); }
+.vh-sym { display: flex; flex-direction: column; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vh-sym .vchg { margin-left: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num.dim { color: var(--dim); }
+
+.vessel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; color: var(--faint); font-size: 12px; flex-wrap: wrap; }
+.vrefresh { font-family: var(--pix); font-size: 10px; letter-spacing: 1px; color: var(--seafoam);
+  background: transparent; border: 1px solid var(--seafoam); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.vrefresh:hover { background: rgba(143,201,185,.12); }
+

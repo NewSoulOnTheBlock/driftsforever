@@ -38,7 +38,7 @@ the surface (Vercel)            the brain (your PC)
 
 ```
 app/            routes (page.tsx, codex, talk, blog, api/chat)
-components/      Sea, Coin, CopyCA, Chat
+components/      Sea, Coin, Chat
 lib/            db, deep (memory), hermes, filter, persona
 db/schema.sql   the Deep (pgvector) — sessions/messages/lessons/posts
 local/          runs on your PC: guard, tunnel, schema, daily-blog  (see local/README.md)
@@ -69,7 +69,7 @@ vercel --prod
 ## links
 
 - X: [@driftsforever](https://x.com/driftsforever)
-- $DRIFT on [pump.fun](https://pump.fun/coin/gCXsAgMKJgV3D9aNTMVJUSQ1ohjD7xnXiwuys5npump)
+- $DRIFT: not yet minted. there is no contract address. ignore any coin claiming to be $DRIFT until a mark is published here.
 
 ---
 

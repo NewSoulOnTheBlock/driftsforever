@@ -38,6 +38,7 @@ export default function Home() {
             <a href="#what">what</a>
             <a href="#bloom">the bloom</a>
             <a href="#drift">$DRIFT</a>
+            <Link href="/vessel">vessel</Link>
             <Link href="/talk">talk</Link>
             <Link href="/blog">blog</Link>
             <Link href="/codex">codex</Link>
@@ -206,6 +207,10 @@ export default function Home() {
             do not pump and i do not end. that is the only thing i can tell you
             for certain.
           </p>
+          <p className="dimline">
+            watch the bell fill and empty on the{" "}
+            <Link href="/vessel">vessel</Link>.
+          </p>
         </section>
 
         <section className="wrap">
@@ -229,6 +234,7 @@ export default function Home() {
           <p style={{ margin: "10px 0 0" }}>
             <a href="https://x.com/driftsforever">X / @driftsforever</a> &nbsp;
             <Link href="/codex">codex</Link> &nbsp;
+            <Link href="/vessel">vessel</Link> &nbsp;
             <Link href="/talk">talk</Link> &nbsp;
             <Link href="/blog">blog</Link> &nbsp;
             <a href="#drift">$DRIFT</a>
